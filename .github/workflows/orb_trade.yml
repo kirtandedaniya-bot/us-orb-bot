@@ -2,11 +2,12 @@ name: US ORB - entries
 
 on:
   schedule:
-    # 4 staggered crons (08:00-09:30 ET in winter, 09:00-10:30 in summer); first to arrive sleeps to 10:15, rest are idempotent
-    - cron: '0 13 * * 1-5'
-    - cron: '30 13 * * 1-5'
-    - cron: '0 14 * * 1-5'
-    - cron: '30 14 * * 1-5'
+    # GitHub cron is often 2-3h late, so fire early: 05:00-07:30 ET in winter, 06:00-08:30 in summer.
+    # First run to arrive (>= 05:00 ET, bot.TRADE_WINDOW) sleeps to 10:15; the rest queue and exit idempotently.
+    - cron: '0 10 * * 1-5'
+    - cron: '45 10 * * 1-5'
+    - cron: '30 11 * * 1-5'
+    - cron: '30 12 * * 1-5'
   workflow_dispatch:
 
 concurrency:
@@ -15,7 +16,7 @@ concurrency:
 
 jobs:
   run:
-    timeout-minutes: 180
+    timeout-minutes: 360   # max for hosted runners; an on-time 05:00 ET run sleeps ~5h15m
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
