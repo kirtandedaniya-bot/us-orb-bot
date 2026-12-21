@@ -31,7 +31,8 @@ NY = ZoneInfo("America/New_York")
 UNIVERSE = os.getenv("UNIVERSE", "AAPL,MSFT,NVDA,QQQ").split(",")
 P = Params()
 CID = "orb"                       # client_order_id prefix: orb-YYYYMMDD-SYM
-TRADE_WINDOW = (time(8, 0), time(10, 40))   # several crons 08:00-10:30 ET; early runs sleep to 10:15
+# GitHub cron often starts 2-3h late, so crons fire from ~05:00 ET; early runs sleep to 10:15 (job timeout 6h)
+TRADE_WINDOW = (time(5, 0), time(10, 40))
 CANCEL_WINDOW = (time(11, 30), time(12, 29))
 MAX_CHASE_R = 0.5                 # skip if price already > 0.5R past the trigger
 # Monte Carlo (research/robustness.py): 99th-pct max drawdown over 2024-26 was ~$3.8k.
@@ -155,7 +156,12 @@ def scan(b: Broker, today: date, symbols: list[str]) -> list[Setup]:
 
 def shortable(b: Broker, sym: str) -> bool:
     a = retry(lambda: b.trading.get_asset(sym), f"asset {sym}")
-    return bool(a.shortable and a.easy_to_borrow)
+    if not a.shortable:
+        return False
+    bs = getattr(a, "borrow_status", None)          # alpaca-py >= 0.4x; easy_to_borrow is being removed
+    if bs is not None:
+        return str(getattr(bs, "value", bs)).lower() == "easy_to_borrow"
+    return bool(getattr(a, "easy_to_borrow", False))  # older alpaca-py / field omitted
 
 
 def submit(b: Broker, s: Setup, cid_: str, market: bool) -> str:
