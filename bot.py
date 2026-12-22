@@ -3,7 +3,7 @@
 Modes (each is idempotent and checks its own time window, so double cron runs are harmless):
   python bot.py trade    ~09:45 ET  wait to 10:15, place stop-entry brackets
   python bot.py cancel   ~11:31 ET  cancel unfilled entries
-  python bot.py eod      ~15:35 ET  flatten everything, verify, recap
+  python bot.py eod      15:50 ET   flatten everything (close - 10 min), verify, recap
 """
 import logging
 import os
