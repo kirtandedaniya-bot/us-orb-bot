@@ -13,7 +13,7 @@ class Params:
     orb_start: time = time(9, 30)
     orb_end: time = time(10, 15)          # ORB = bars in [orb_start, orb_end)
     entry_deadline: time = time(11, 30)   # unfilled entries cancelled after this
-    flat_time: time = time(15, 55)        # backtest exit; live EOD job flattens ~15:35
+    flat_time: time = time(15, 55)        # backtest exit; live EOD job flattens at close-10min (15:50)
     min_orb_bars: int = 40
     atr_lo: float = 25.0                  # ORB range as % of ATR14
     atr_hi: float = 60.0
